@@ -1,0 +1,17 @@
+# Gipfelmathe – Gleichungen
+
+Offline direkt index.html öffnen. Für GitHub Pages alle Dateien ins Stammverzeichnis eines Repositorys hochladen und unter Settings → Pages die Veröffentlichung aus main und /(root) wählen. Kein Build, keine externen Bibliotheken.
+
+## Einsatz im Unterricht
+
+Neun frei zugängliche Etappen mit je acht Aufgaben. Für eine Kurzrunde eine einzelne Etappe wählen. In der Gipfelprüfung werden zusätzlich Definitionsmengen, Scheinlösungen und Parameter behandelt. Papier und Stift für die Rechnungen bereitlegen.
+
+- Jede erstmals gelöste Aufgabe gibt 10 XP. Wiederholungen kosten keine Punkte.
+- Nach einem Fehler erscheint ein Hinweis. „Fehler erklären“ zeigt die Begründung, ab dem zweiten Fehlversuch automatisch.
+- Unter „Wiederholen“ bleiben Fehler, bis die Aufgabe in einer neuen Runde auf Anhieb gelingt.
+- Zahlen mit Punkt, Komma oder als Bruch eingeben. Periodische Ergebnisse als Bruch eingeben.
+- Der Lernstand bleibt im jeweiligen Browserprofil unter der jeweiligen Website gespeichert. Bei gemeinsam genutzten Geräten getrennte Profile verwenden. Keine Übermittlung an die Lehrperson.
+
+## Grundlagen
+
+Aufgaben nach den bereitgestellten Unterrichtsnotizen und dem Blatt „Gleichungen“ (Gymnasium Unterstrass, cb, 2024/26). Die Fotos sind nicht eingebettet. Es gilt ℕ ohne 0. Die fünf Heftbeispiele finden sich in den Etappen 5 bis 8. Aufgaben und Rechenwege stehen in kurs.js, die Auswertung in app.js.
