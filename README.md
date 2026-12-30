@@ -23,3 +23,9 @@ Direkt über pruefung.html oder über „Prüfung“ im Lernpfad erreichbar. 9, 
 Die Prüfung bleibt beim Neuladen im selben Tab erhalten (sessionStorage). Eine neu gestartete Prüfung ersetzt das letzte Ergebnis. Getrennt vom Lernpfad, ohne Zeitlimit oder Datenübertragung an Lehrpersonen. Als Selbsttest konzipiert. Die Lösungsschlüssel sind im öffentlich zugänglichen JavaScript enthalten.
 
 Die Prüfungsnote wird linear mit 1 + 5 × (erreichte Punkte / mögliche Punkte) berechnet und auf eine Dezimalstelle gerundet. Die Prozentanzeige wird separat gerundet.
+
+## PDF-Auswertung
+
+Nach der Abgabe den Namen eingeben und „PDF herunterladen“ wählen. Das PDF umfasst alle Aufgaben, eigene Antworten, Abgabedatum, Note, Punkte und Fehlererklärungen. Bei alten Ergebnissen ohne Abgabedatum wird das Exportdatum ausgewiesen. Der Name wird nicht im Prüfungsstand gespeichert. Das PDF enthält personenbezogene Daten und bleibt nach dem Schliessen des Tabs im Downloadordner.
+
+Die PDF-Erstellung läuft im Browser mit lokal gebündeltem jsPDF 4.2.1 und DejaVu Sans (normal und fett). Die Lizenzen stehen im Verzeichnis pdf. Beim Kopieren der Website dieses Verzeichnis mitnehmen.

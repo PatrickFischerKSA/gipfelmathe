@@ -76,6 +76,7 @@ function discard(){
 }
 function submitExam(){
  if(!confirm('Prüfung jetzt verbindlich abgeben? Offene Aufgaben zählen null Punkte.'))return
+ exam.date=new Date().toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})
  exam.sent=true
  persist()
  results()
@@ -93,6 +94,12 @@ function results(){
  <p>1 + 5 × (${points} ÷ ${total}) ≈ ${swissGrade(points,total)}</p>
  <p>Die Note wird direkt aus den Punkten berechnet und auf eine Dezimalstelle gerundet. 60 % entsprechen der Note 4.0, 100 % der Note 6.0.</p></details>
  <p>${points===total?'Alles richtig! Du hast jede Etappe gemeistert.':'Hier siehst du deine Antworten und die Rechenwege. Aufgaben ohne Punkt sind aufgeklappt.'}</p>
+ <form id="report">
+ <label for="reportName">Name für die PDF-Auswertung</label>
+ <input id="reportName" maxlength="80" autocomplete="off" required pattern=".*\\S.*" placeholder="Vorname und Nachname">
+ <button class="download">${icon('Prüfung')} PDF herunterladen</button>
+ <div role="status" id="reportStatus">Der Name wird nur für das PDF verwendet.</div>
+ </form>
  <button class="primary" onclick="setup()">Neue Prüfung</button>
  ${points<total?'<button class="soft" onclick="toggleResults(this)">Nur Fehler zeigen</button>':''}
  <div class="review">${exam.rows.map((r,i)=>{
@@ -106,6 +113,7 @@ function results(){
   ${!score.ok&&complete(r)&&(score.invalid||score.reason)?`<p>${score.invalid||score.reason}</p>`:''}
   <p>${task.why}</p>${steps(r.key)}</div></details>`
  }).join('')}</div><button class="primary" onclick="leaveExam()">Zum Lernpfad</button>`)
+ $('#report').onsubmit=e=>{e.preventDefault();downloadReport(exam,scores,points)}
  document.querySelectorAll('.given').forEach((el,i)=>{
   const r=exam.rows[i]
   el.textContent=r.value.trim()||r.selected.join(tasks[r.key].kind==='Reihenfolge'?' → ':' und ')||'Keine Antwort'
