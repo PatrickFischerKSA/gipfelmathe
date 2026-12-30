@@ -69,7 +69,7 @@ function show(){
  draw();$('form').onsubmit=e=>{e.preventDefault();solved?advance():check()}
 }
 function draw(){
- $('#answers').innerHTML=t.items.length===1?'<input aria-label="Antwort" autocomplete="off" placeholder="Zahl oder Bruch eingeben">':
+ $('#answers').innerHTML=t.items.length===1?'<input aria-label="Antwort" autocomplete="off" placeholder="Exakte Zahl oder Bruch">':
  (t.kind==='Reihenfolge'?'<p>Tippe die Schritte der Reihe nach an. Erneutes Antippen entfernt einen Schritt.</p>':'')+opts.map((v,k)=>`<button type="button" aria-pressed="${pick.includes(v)}" class="option" onclick="choose(${k})"><span>${t.kind==='Reihenfolge'?pick.indexOf(v)+1||'–':pick.includes(v)?'✓':String.fromCharCode(65+k)}</span>${v}</button>`).join('')
 }
 function choose(k){
@@ -79,10 +79,36 @@ function choose(k){
  else pick.push(v)
  draw();document.querySelectorAll('.option')[k].focus({preventScroll:true})
 }
-function number(s){
- s=s.trim().replace(/−/g,'-').replace(/,/g,'.').replace(/^[xa]\s*=\s*/i,'').replace(/\s*\/\s*/g,'/')
- if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?\d+)?$/.test(s))return NaN
- let [a,b=1]=s.split('/');return Number(a)/Number(b)
+// Dezimalzahlen und Brüche ohne Rundung vergleichen.
+function fraction(raw){
+ const s=raw.trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/g,'/')
+ if(s.length>120 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?\d+)?$/.test(s))return null
+ const [a,b='1']=s.split('/')
+ const digits=(a.split('.')[1]||'').length
+ const den=BigInt(b)*10n**BigInt(digits)
+ if(!den)return null
+ const sign=den<0n?-1n:1n
+ return [sign*BigInt(a.replace('.','')),sign*den]
+}
+// Polynome beider Seiten in absteigenden Potenzen, optional mit Nenner.
+const probes={
+ 7:[[2,28],[48]],25:[[1,-8],[3]],26:[[-4,0],[20]],27:[[0,1,6,3],[7]],
+ 30:[[6,1],[4]],31:[[-3,4],[2,19]],38:[[-2,6,0],[-2,-4,80]],
+ 39:[[-3,6,0],[-3,-2,28]],46:[[0,6,-3,6],[0,3,-3,6]],47:[[0,7,-8,12],[0,1,-1,3]],
+ 54:[[18,-22,1],[18,0,-21]],55:[[-12,10],[16]]
+}
+function probe(n,d){
+ function fmt(p,q){
+  let a=p<0n?-p:p,b=q
+  while(b)[a,b]=[b,a%b]
+  return String(p/a)+(q===a?'':'/'+(q/a))
+ }
+ function side(c){
+  const [a,b,k,den=1n]=[...Array(Math.max(0,3-c.length)).fill(0n),...c.map(BigInt)]
+  return fmt(a*n*n+b*n*d+k*d*d,den*d*d)
+ }
+ const [left,right]=probes[id].map(side)
+ return 'Probe mit '+fmt(n,d)+' ergibt links '+left+' und rechts '+right+'.'
 }
 function feedback(html,ok=false){
  const box=$('#feedback');box.className=ok?'ok':'notice';box.innerHTML=html
@@ -92,29 +118,29 @@ function hint(){feedback('<b>Tipp</b> · '+t.hint+(attempt?explain():''))}
 function steps(){
  return wege[id]?'<ol>'+wege[id].map(([label,line])=>`<li>${label}<br><strong>${line}</strong></li>`).join('')+'</ol>':''
 }
-function explain(){return `<details open><summary>Fehler erklären</summary><p>${t.why}</p>${steps()}<b>Richtig ist</b> &nbsp; ${t.answer.join(t.kind==='Reihenfolge'?' → ':' und ')}</details>`}
+function explain(){return `<details${attempt>1?' open':''}><summary>Fehler erklären</summary><p>${t.why}</p>${steps()}<b>Richtig ist</b> &nbsp; ${t.answer.join(t.kind==='Reihenfolge'?' → ':' und ')}</details>`}
 function check(){
  let a=t.answer,v=pick[0],ok,reason=''
  if(t.items.length===1){
- let n=number($('input').value),r=number(a[0])
- if(!Number.isFinite(n))return feedback('Gib eine Zahl oder einen Bruch mit Nenner ungleich null ein.')
- ok=Math.abs(n-r)<1e-10
- if(n===-r&&r!==0)reason='Der Betrag stimmt. Prüfe das Vorzeichen.'
- else if(n*r===1)reason='Du hast den Kehrwert. Prüfe, welche Zahl durch welche geteilt wird.'
- else if(id===38||id===39||id===31||id===46||id===47||id===54||id===55||id===7||id===29||id===27||id===26||id===25){
- const [l,b]=({38:[2*n*(3-n),80-n*(2*n+4)],39:[3*n*(2-n),28-n*(3*n+2)],31:[4-3*n,2*n+19],46:[(4*n-1)/3-(2*n+1)/6,(n+1)/2-1],47:[(3*n-2)/4-(n+1)/6,(n-1)/3],54:[(5*n-1)**2-n*(10*n-3*(n-4)),18*n*n-21],55:[(2*n-3)**2-(2*n+1)*(2*n-1),16],7:[2*(n+14),48],29:[6*n+1,4],27:[n/3+2,7],26:[-4*n,20],25:[n-8,3]})[id]
- reason='Probe mit '+n.toLocaleString('de-CH')+' ergibt links '+l.toLocaleString('de-CH',{maximumSignificantDigits:12})+' und rechts '+b.toLocaleString('de-CH',{maximumSignificantDigits:12})+'.'
- }
+ const raw=$('input').value.trim()
+ const variable=[7,62,63,71].includes(id)?'a':[25,26,27,30,31,38,39,46,47,54,55,65,66,67].includes(id)?'x':''
+ const value=fraction(variable?raw.replace(new RegExp('^'+variable+'\\s*=\\s*','i'),''):raw)
+ if(!value)return feedback('Gib nur die gesuchte Zahl oder einen Bruch mit Nenner ungleich null ein.')
+ const [n,d]=value,[r,s]=fraction(a[0])
+ ok=n*s===r*d
+ if(n*s===-r*d&&r!==0n)reason='Der Betrag stimmt. Prüfe das Vorzeichen.'
+ else if(n*r===s*d)reason='Du hast den Kehrwert. Prüfe, welche Zahl durch welche geteilt wird.'
+ if(!ok&&probes[id])reason+=(reason?' ':'')+probe(n,d)
  }else{
  if(!pick.length)return feedback('Wähle zuerst eine Antwort.')
  if(t.kind==='Reihenfolge'){
  if(pick.length<a.length)return feedback('Ordne noch alle übrigen Schritte ein.')
- let k=a.findIndex((x,j)=>pick[j]!==x);ok=k===-1;reason='Prüfe Schritt '+(k+1)+'. '+(k>0?'Alle vorherigen Schritte stimmen.':'Beginne mit der Ausgangszeile oder der kleinsten Menge.')+''
+ let k=a.findIndex((x,j)=>pick[j]!==x);ok=k===-1;reason='Prüfe Schritt '+(k+1)+'. '+(k>0?'Alle vorherigen Schritte stimmen.':id===14?'Beginne mit den positiven ganzen Zahlen.':'Beginne mit der Ausgangsgleichung.')
  }else{
  let wrong=pick.filter(x=>!a.includes(x)),missing=a.filter(x=>!pick.includes(x));ok=!wrong.length&&!missing.length
- if(t.kind==='Mehrfachauswahl')reason=wrong.length?'«'+wrong[0]+'» gehört nicht dazu.':'Alles Ausgewählte stimmt. Es fehlt noch '+(missing.length===1?'eine Antwort.':missing.length+' Antworten.')
+ if(t.kind==='Mehrfachauswahl')reason=wrong.length?'«'+wrong[0]+'» gehört nicht dazu.':'Alles Ausgewählte stimmt. '+(missing.length===1?'Es fehlt noch eine Antwort.':'Es fehlen noch '+missing.length+' Antworten.')
  else if(id===0)reason='Falsch wäre die Aussage nur, wenn links und rechts verschiedene Zahlen stünden.'
- else if(v.includes('{0}')||v.includes('∅'))reason='{0} enthält die Zahl null. ∅ enthält gar keinen Wert.'
+ else if(v.includes('{0}')||(id===21&&v==='∅'))reason='{0} enthält die Zahl null. ∅ enthält gar keinen Wert.'
  else if(id===33||id===35||id===42)reason='Das Minus wirkt auf jedes Glied der Klammer.'
  else if(id===49)reason='Beim Quadrieren entsteht ein gemischter Term. Multipliziere die Klammer mit sich selbst.'
  else if(id===69)reason='Eine Quadratwurzel ist immer nichtnegativ. Prüfe die rechte Seite.'
@@ -122,7 +148,7 @@ function check(){
  }
  if(!ok){
  attempt++;if(!retry.includes(id))retry.push(id);save();topbar(mode?2:0)
- feedback('<b>Noch nicht ganz.</b> '+reason+' '+t.hint+explain().replace(attempt===1?' open':'xxx',''))
+ feedback('<b>Noch nicht ganz.</b> '+reason+' '+t.hint+explain())
  $('#check').textContent='Erneut prüfen';$('#help').hidden=true;return
  }
  solved=true
