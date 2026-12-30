@@ -80,11 +80,18 @@ function submitExam(){
  persist()
  results()
 }
+function swissGrade(points,total){
+ return (1+5*points/total).toFixed(1)
+}
 function results(){
  const scores=exam.rows.map(r=>evaluateAnswer(r.key,r.selected,r.value))
  const points=scores.filter(s=>s.ok).length,total=scores.length
- screen(`<small>Prüfung abgeschlossen</small><h2>${points} von ${total} Punkten · ${Math.round(100*points/total)} %</h2>
+ screen(`<small>Prüfung abgeschlossen</small><h2 id="grade">Note ${swissGrade(points,total)}</h2>
+ <p><b>${points} von ${total} Punkten · ${Math.round(100*points/total)} %</b></p>
  ${bar(points,total)}
+ <details><summary>Wie wird die Note berechnet?</summary><p>Note = 1 + 5 × (erreichte Punkte ÷ mögliche Punkte)</p>
+ <p>1 + 5 × (${points} ÷ ${total}) ≈ ${swissGrade(points,total)}</p>
+ <p>Die Note wird direkt aus den Punkten berechnet und auf eine Dezimalstelle gerundet. 60 % entsprechen der Note 4.0, 100 % der Note 6.0.</p></details>
  <p>${points===total?'Alles richtig! Du hast jede Etappe gemeistert.':'Hier siehst du deine Antworten und die Rechenwege. Aufgaben ohne Punkt sind aufgeklappt.'}</p>
  <button class="primary" onclick="setup()">Neue Prüfung</button>
  ${points<total?'<button class="soft" onclick="toggleResults(this)">Nur Fehler zeigen</button>':''}

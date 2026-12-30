@@ -21,3 +21,5 @@ Aufgaben nach den bereitgestellten Unterrichtsnotizen und dem Blatt „Gleichung
 Direkt über pruefung.html oder über „Prüfung“ im Lernpfad erreichbar. 9, 18 oder 27 Aufgaben, gleichmässig aus allen neun Etappen gezogen, ohne Dopplungen innerhalb einer Prüfung. Je ein Punkt pro vollständig richtiger Antwort. Bis zur bestätigten Abgabe lassen sich Antworten über die Übersicht ändern. Die Auswertung enthält die eigenen Antworten, Lösungen und Erklärungen.
 
 Die Prüfung bleibt beim Neuladen im selben Tab erhalten (sessionStorage). Eine neu gestartete Prüfung ersetzt das letzte Ergebnis. Getrennt vom Lernpfad, ohne Zeitlimit oder Datenübertragung an Lehrpersonen. Als Selbsttest konzipiert. Die Lösungsschlüssel sind im öffentlich zugänglichen JavaScript enthalten.
+
+Die Prüfungsnote wird linear mit 1 + 5 × (erreichte Punkte / mögliche Punkte) berechnet und auf eine Dezimalstelle gerundet. Die Prozentanzeige wird separat gerundet.
