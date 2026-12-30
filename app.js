@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), main=$('main')
 const paths={
+ Prüfung:'M6 4H3v18h18V4h-3 M8 2h8v5H8z M7 14l3 3 7-7',
  Lernpfad:'M3 20l6-16 4 9 3-6 6 13z M7 10l2 2 2-2',
  Wissen:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
  Wiederholen:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
@@ -30,16 +31,17 @@ function save(){
  try{localStorage.gipfel1=JSON.stringify({done,retry,last})}catch{$('#save').textContent='Speichern ist in diesem Browser gesperrt.'}
 }
 function topbar(active){
- $('nav').innerHTML=['Lernpfad','Wissen','Wiederholen'].map((v,i)=>`<button onclick="${['home','wissen','repeat'][i]}()" class="${active===i?'active':''}">${icon(v)}${v}${i===2&&retry.length?' ('+retry.length+')':''}</button>`).join('')
+ $('nav').innerHTML=['Lernpfad','Wissen','Prüfung','Wiederholen'].map((v,i)=>`<button onclick="${['home','wissen','openExam','repeat'][i]}()" class="${active===[0,1,3,2][i]?'active':''}">${icon(v)}${v}${i===3&&retry.length?' ('+retry.length+')':''}</button>`).join('')
  $('#xp').innerHTML=icon('star')+done.length*10+' XP'
 }
 function page(html,active=0){topbar(active);main.innerHTML=html;scrollTo(0,0)}
 const ids=i=>Array.from({length:8},(_,j)=>8*i+j)
 const num=i=>String(i+1).padStart(2,'0')
 const bar=(a,b)=>`<div class="track"><div style="width:${100*a/b}%"></div></div>`
+function openExam(){location.href='pruefung.html'}
 function home(){
  const next=done.length===72?0:!done.includes(last)?last:tasks.findIndex((_,i)=>!done.includes(i))
- page(`<section><div class="wrap"><small>${icon('flag')} ALGEBRA &nbsp; / &nbsp; LERNPFAD</small><h1>Gleichungen</h1><p>Vom ersten Einsetzen bis zur Gipfelprüfung.</p><button class="primary" onclick="start(${Math.floor(next/8)},${next})">${done.length===72?'Nochmals üben':done.length?'Weiterlernen':'Lernpfad starten'} ${icon('arrow')}</button></div></section>
+ page(`<section><div class="wrap"><small>${icon('flag')} ALGEBRA &nbsp; / &nbsp; LERNPFAD</small><h1>Gleichungen</h1><p>Vom ersten Einsetzen bis zur Gipfelprüfung.</p><button class="primary" onclick="start(${Math.floor(next/8)},${next})">${done.length===72?'Nochmals üben':done.length?'Weiterlernen':'Lernpfad starten'} ${icon('arrow')}</button><button class="soft examLink" onclick="openExam()">Prüfungsmodus</button></div></section>
  <div class="wrap"><div class="row heading"><h2>Deine Etappen</h2><div class="progress">${bar(done.length,72)} ${done.length} / 72 gelöst</div></div>
  <div class="grid">${kurs.map(([title,level],i)=>{
  const n=ids(i).filter(k=>done.includes(k)).length
@@ -74,10 +76,10 @@ function draw(){
 }
 function choose(k){
  let v=opts[k]
- if(t.kind==='Einzelauswahl')pick=[v]
+ if(t.kind==='Einzelauswahl')pick.splice(0,pick.length,v)
  else if(pick.includes(v))pick.splice(pick.indexOf(v),1)
  else pick.push(v)
- draw();document.querySelectorAll('.option')[k].focus({preventScroll:true})
+ draw();$('#answers').dispatchEvent(new Event('change'));document.querySelectorAll('.option')[k].focus({preventScroll:true})
 }
 // Dezimalzahlen und Brüche ohne Rundung vergleichen.
 function fraction(raw){
@@ -97,7 +99,7 @@ const probes={
  39:[[-3,6,0],[-3,-2,28]],46:[[0,6,-3,6],[0,3,-3,6]],47:[[0,7,-8,12],[0,1,-1,3]],
  54:[[18,-22,1],[18,0,-21]],55:[[-12,10],[16]]
 }
-function probe(n,d){
+function probe(n,d,id){
  function fmt(p,q){
   let a=p<0n?-p:p,b=q
   while(b)[a,b]=[b,a%b]
@@ -115,26 +117,27 @@ function feedback(html,ok=false){
  $('.actions').scrollIntoView({block:'nearest'})
 }
 function hint(){feedback('<b>Tipp</b> · '+t.hint+(attempt?explain():''))}
-function steps(){
- return wege[id]?'<ol>'+wege[id].map(([label,line])=>`<li>${label}<br><strong>${line}</strong></li>`).join('')+'</ol>':''
+function steps(key=id){
+ return wege[key]?'<ol>'+wege[key].map(([label,line])=>`<li>${label}<br><strong>${line}</strong></li>`).join('')+'</ol>':''
 }
 function explain(){return `<details${attempt>1?' open':''}><summary>Fehler erklären</summary><p>${t.why}</p>${steps()}<b>Richtig ist</b> &nbsp; ${t.answer.join(t.kind==='Reihenfolge'?' → ':' und ')}</details>`}
-function check(){
+function evaluateAnswer(id,pick,input){
+ const t=tasks[id]
  let a=t.answer,v=pick[0],ok,reason=''
  if(t.items.length===1){
- const raw=$('input').value.trim()
+ const raw=input.trim()
  const variable=[7,62,63,71].includes(id)?'a':[25,26,27,30,31,38,39,46,47,54,55,65,66,67].includes(id)?'x':''
  const value=fraction(variable?raw.replace(new RegExp('^'+variable+'\\s*=\\s*','i'),''):raw)
- if(!value)return feedback('Gib nur die gesuchte Zahl oder einen Bruch mit Nenner ungleich null ein.')
+ if(!value)return {ok:false,invalid:'Gib nur die gesuchte Zahl oder einen Bruch mit Nenner ungleich null ein.'}
  const [n,d]=value,[r,s]=fraction(a[0])
  ok=n*s===r*d
  if(n*s===-r*d&&r!==0n)reason='Der Betrag stimmt. Prüfe das Vorzeichen.'
  else if(n*r===s*d)reason='Du hast den Kehrwert. Prüfe, welche Zahl durch welche geteilt wird.'
- if(!ok&&probes[id])reason+=(reason?' ':'')+probe(n,d)
+ if(!ok&&probes[id])reason+=(reason?' ':'')+probe(n,d,id)
  }else{
- if(!pick.length)return feedback('Wähle zuerst eine Antwort.')
+ if(!pick.length)return {ok:false,invalid:'Wähle zuerst eine Antwort.'}
  if(t.kind==='Reihenfolge'){
- if(pick.length<a.length)return feedback('Ordne noch alle übrigen Schritte ein.')
+ if(pick.length<a.length)return {ok:false,invalid:'Ordne noch alle übrigen Schritte ein.'}
  let k=a.findIndex((x,j)=>pick[j]!==x);ok=k===-1;reason='Prüfe Schritt '+(k+1)+'. '+(k>0?'Alle vorherigen Schritte stimmen.':id===14?'Beginne mit den positiven ganzen Zahlen.':'Beginne mit der Ausgangsgleichung.')
  }else{
  let wrong=pick.filter(x=>!a.includes(x)),missing=a.filter(x=>!pick.includes(x));ok=!wrong.length&&!missing.length
@@ -146,6 +149,11 @@ function check(){
  else if(id===69)reason='Eine Quadratwurzel ist immer nichtnegativ. Prüfe die rechte Seite.'
  }
  }
+ return {ok,reason:ok?'':reason}
+}
+function check(){
+ const {ok,reason,invalid}=evaluateAnswer(id,pick,$('#answers input')?.value)
+ if(invalid)return feedback(invalid)
  if(!ok){
  attempt++;if(!retry.includes(id))retry.push(id);save();topbar(mode?2:0)
  feedback('<b>Noch nicht ganz.</b> '+reason+' '+t.hint+explain())
@@ -167,4 +175,4 @@ function advance(){
  ${!mode&&i<8?`<button class="primary" onclick="start(${i+1})">Weiter zu ${kurs[i+1][0]} →</button>`:'<button class="primary" onclick="home()">Zum Lernpfad</button>'}
  ${retry.length?'<button class="soft" onclick="repeat()">Fehler wiederholen</button>':''}</article>`,mode?2:0)
 }
-home()
+if(!document.body.classList.contains('exam'))home()

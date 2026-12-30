@@ -15,3 +15,9 @@ Neun frei zugängliche Etappen mit je acht Aufgaben. Für eine Kurzrunde eine ei
 ## Grundlagen
 
 Aufgaben nach den bereitgestellten Unterrichtsnotizen und dem Blatt „Gleichungen“ (Gymnasium Unterstrass, cb, 2024/26). Die Fotos sind nicht eingebettet. Es gilt ℕ ohne 0. Die fünf Heftbeispiele finden sich in den Etappen 5 bis 8. Aufgaben und Rechenwege stehen in kurs.js, die Auswertung in app.js.
+
+## Prüfungsmodus
+
+Direkt über pruefung.html oder über „Prüfung“ im Lernpfad erreichbar. 9, 18 oder 27 Aufgaben, gleichmässig aus allen neun Etappen gezogen, ohne Dopplungen innerhalb einer Prüfung. Je ein Punkt pro vollständig richtiger Antwort. Bis zur bestätigten Abgabe lassen sich Antworten über die Übersicht ändern. Die Auswertung enthält die eigenen Antworten, Lösungen und Erklärungen.
+
+Die Prüfung bleibt beim Neuladen im selben Tab erhalten (sessionStorage). Eine neu gestartete Prüfung ersetzt das letzte Ergebnis. Getrennt vom Lernpfad, ohne Zeitlimit oder Datenübertragung an Lehrpersonen. Als Selbsttest konzipiert. Die Lösungsschlüssel sind im öffentlich zugänglichen JavaScript enthalten.
